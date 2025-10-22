@@ -5,4 +5,11 @@ return [
         'laki-laki',
         'perempuan',
     ],
+
+    'role' => [
+        'admin',
+        'siswa',
+        'guru',
+        'kepsek'
+    ],
 ];

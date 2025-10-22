@@ -1,4 +1,4 @@
-<?php   
+<?php
 
 namespace App\Http\Middleware;
 
@@ -9,29 +9,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckRoleMiddleware
 {
-    public function handle(Request $request, Closure $next, $role)
+    public function handle(Request $request, Closure $next, ...$roles)
     {
-        $userRole = null;
-
-        // Cek guard admin
-        if (Auth::guard('admin')->check()) {
-            $userRole = 'admin';
-        }
-        // Cek guard web (guru/siswa)
-        elseif (Auth::check()) {
-            $userRole = Auth::user()->role; // pastikan field role ada di table users
+        foreach ($roles as $role) {
+            if (auth()->user()->role == $role) {
+                return $next($request);
+            }
         }
 
-        // Belum login
-        if (!$userRole) {
-            return redirect()->route('login')->with('error', 'Silakan login dulu.');
-        }
-
-        // Role tidak sesuai
-        if ($userRole !== $role) {
-            return redirect()->route('login')->with('error', 'Akses ditolak.');
-        }
-
-        return $next($request);
+        return abort(403);
     }
 }
