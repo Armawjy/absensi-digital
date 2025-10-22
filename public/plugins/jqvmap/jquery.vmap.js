@@ -1264,6 +1264,10 @@ VectorCanvas.prototype.pathSvgToVml = function (path) {
 };
 
 VectorCanvas.prototype.setSize = function (width, height) {
+  // 🛠 Tambahkan fallback default kalau width/height belum terdefinisi
+  width = (typeof width === 'number' && width > 0) ? width : 600;
+  height = (typeof height === 'number' && height > 0) ? height : 400;
+
   if (this.mode === 'svg') {
     this.canvas.setAttribute('width', width);
     this.canvas.setAttribute('height', height);
@@ -1284,6 +1288,8 @@ VectorCanvas.prototype.setSize = function (width, height) {
       this.rootGroup.style.height = height + 'px';
     }
   }
+
+  // Simpan ukuran akhir (supaya tidak NaN di perhitungan transform)
   this.width = width;
   this.height = height;
 };

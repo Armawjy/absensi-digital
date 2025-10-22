@@ -6,27 +6,25 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('siswas', function (Blueprint $table) {
             $table->id();
-             $table->foreignId('kelas_id')->constrained('kelas')->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade'); // 🔹 relasi ke users
+            $table->foreignId('kelas_id')->constrained('kelas')->onDelete('cascade');
             $table->string('nama');
             $table->string('nis')->unique();
             $table->string('nisn')->unique()->nullable();
             $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan']);
             $table->string('telepon')->nullable();
             $table->enum('status', ['AKTIF', 'NONAKTIF'])->default('AKTIF');
+            $table->string('alamat')->nullable();
+            $table->string('email')->unique();
+            $table->string('password');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('siswas');

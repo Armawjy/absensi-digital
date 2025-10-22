@@ -4,31 +4,29 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use App\Models\Admin;
+use App\Models\Guru;
+use App\Models\Siswa;
 
 class AdminController extends Controller
 {
-    /**
-     * Tampilkan daftar admin.
-     */
-    public function index()
+    // =========================
+    // Admin
+    // =========================
+    public function indexAdmin()
     {
-        $admins = Admin::orderBy('id', 'asc')->get();
+        
+        $admins = Admin::orderBy('id')->get();
         return view('admin.admin.index', compact('admins'));
     }
 
-    /**
-     * Tampilkan form tambah admin.
-     */
-    public function create()
+    public function createAdmin()
     {
         return view('admin.admin.create');
     }
 
-    /**
-     * Simpan data admin baru.
-     */
-    public function store(Request $request)
+    public function storeAdmin(Request $request)
     {
         $request->validate([
             'nama_admin' => 'required|string|max:100',
@@ -51,51 +49,91 @@ class AdminController extends Controller
         return redirect()->route('admin.admin.index')->with('success', 'Data admin berhasil ditambahkan.');
     }
 
-    /**
-     * Tampilkan form edit admin.
-     */
-    public function edit($id)
+    // =========================
+    // Guru
+    // =========================
+    public function indexGuru()
     {
-        $admin = Admin::findOrFail($id);
-        return view('admin.admin.edit', compact('admin'));
+        $gurus = Guru::orderBy('id')->get();
+        return view('admin.guru.index', compact('gurus'));
     }
 
-    /**
-     * Update data admin.
-     */
-    public function update(Request $request, $id)
+    public function createGuru()
     {
-        $admin = Admin::findOrFail($id);
+        return view('admin.guru.create');
+    }
 
+    public function storeGuru(Request $request)
+    {
         $request->validate([
-            'nama_admin' => 'required|string|max:100',
+            'nama' => 'required|string|max:100',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
-            'nip' => 'nullable|string|max:30|unique:admins,nip,' . $admin->id,
-            'nuptk' => 'nullable|string|max:30|unique:admins,nuptk,' . $admin->id,
+            'nip' => 'nullable|unique:gurus,nip',
+            'nuptk' => 'nullable|unique:gurus,nuptk',
             'telepon' => 'nullable|string|max:20',
             'status' => 'required|in:AKTIF,NONAKTIF',
         ]);
 
-        $admin->update([
-            'nama_admin' => $request->nama_admin,
+        $email = strtolower(str_replace(' ', '', $request->nama)) . '@sekolah.local';
+        $password = Hash::make($request->nip ?? '123456'); // default password = NIP atau 123456
+
+        Guru::create([
+            'nama' => $request->nama,
             'jenis_kelamin' => $request->jenis_kelamin,
             'nip' => $request->nip,
             'nuptk' => $request->nuptk,
             'telepon' => $request->telepon,
             'status' => $request->status,
+            'email' => $email,
+            'password' => $password,
         ]);
 
-        return redirect()->route('admin.admin.index')->with('success', 'Data admin berhasil diperbarui.');
+        return redirect()->route('admin.guru.index')
+            ->with('success', "Guru berhasil ditambahkan. Email: $email, Password: {$request->nip}");
     }
 
-    /**
-     * Hapus data admin.
-     */
-    public function destroy($id)
+    // =========================
+    // Siswa
+    // =========================
+    public function indexSiswa()
     {
-        $admin = Admin::findOrFail($id);
-        $admin->delete();
+        $siswas = Siswa::orderBy('id')->get();
+        return view('admin.siswa.index', compact('siswas'));
+    }
 
-        return redirect()->route('admin.admin.index')->with('success', 'Data admin berhasil dihapus.');
+    public function createSiswa()
+    {
+        return view('admin.siswa.create');
+    }
+
+    public function storeSiswa(Request $request)
+    {
+        $request->validate([
+            'kelas_id' => 'required|exists:kelas,id',
+            'nama' => 'required|string|max:100',
+            'nis' => 'required|unique:siswas,nis',
+            'nisn' => 'nullable|unique:siswas,nisn',
+            'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
+            'telepon' => 'nullable|string|max:20',
+            'status' => 'required|in:AKTIF,NONAKTIF',
+        ]);
+
+        $email = strtolower(str_replace(' ', '', $request->nis)) . '@sekolah.local';
+        $password = Hash::make($request->nis); // default password = NIS
+
+        Siswa::create([
+            'kelas_id' => $request->kelas_id,
+            'nama' => $request->nama,
+            'nis' => $request->nis,
+            'nisn' => $request->nisn,
+            'jenis_kelamin' => $request->jenis_kelamin,
+            'telepon' => $request->telepon,
+            'status' => $request->status,
+            'email' => $email,
+            'password' => $password,
+        ]);
+
+        return redirect()->route('admin.siswa.index')
+            ->with('success', "Siswa berhasil ditambahkan. Email: $email, Password: {$request->nis}");
     }
 }

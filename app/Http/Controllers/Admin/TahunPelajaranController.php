@@ -1,39 +1,57 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\TahunPelajaran;
+use App\Models\Siswa;
+use App\Models\Absensi;
+use App\Models\Notifikasi;
 
-class TahunPelajaranController extends Controller
+class DashboardController extends Controller
 {
     public function index()
     {
-        $tapel = TahunPelajaran::latest()->get();
-        return view('admin.tahun-pelajaran.index', compact('tapel'));
-    }
+        // Ambil data dari session login
+        $role = session('user_role');
+        $siswaId = session('user_id'); // ini ID dari tabel siswas
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'tahun_pelajaran' => 'required|string|max:20',
-            'semester' => 'required|string|in:Ganjil,Genap',
-            'jumlah_kelas' => 'nullable|integer'
-        ]);
+        // Pastikan hanya siswa yang bisa akses
+        if ($role !== 'siswa' || !$siswaId) {
+            return redirect()->route('login')->withErrors(['error' => 'Akses ditolak!']);
+        }
 
-        TahunPelajaran::create([
-            'tahun_pelajaran' => $request->tahun_pelajaran,
-            'semester' => $request->semester,
-            'jumlah_kelas' => $request->jumlah_kelas ?? 0,
-        ]);
+        // Ambil data siswa dari tabel siswas
+        $siswa = Siswa::with('kelas')->where('id', $siswaId)->first();
 
-        return back()->with('success', 'Data tahun pelajaran berhasil ditambahkan!');
-    }
+        // Jika tidak ditemukan (misal datanya terhapus)
+        if (!$siswa) {
+            // Hapus session supaya tidak error terus
+            session()->flush();
+            return redirect()->route('login')->withErrors(['error' => 'Data siswa tidak ditemukan!']);
+        }
 
-    public function destroy($id)
-    {
-        TahunPelajaran::findOrFail($id)->delete();
-        return back()->with('success', 'Data berhasil dihapus!');
+        // Hitung jumlah kehadiran
+        $totalHadir = Absensi::where('siswa_id', $siswa->id)
+            ->where('status', 'hadir')
+            ->count();
+
+        $totalTidakHadir = Absensi::where('siswa_id', $siswa->id)
+            ->where('status', 'tidak hadir')
+            ->count();
+
+        // Ambil notifikasi terbaru (maksimal 5)
+        $notifikasi = Notifikasi::where('siswa_id', $siswa->id)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        // Kirim ke view
+        return view('siswa.dashboard', compact(
+            'siswa',
+            'totalHadir',
+            'totalTidakHadir',
+            'notifikasi'
+        ));
     }
 }

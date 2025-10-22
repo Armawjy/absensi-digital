@@ -1,27 +1,34 @@
-<?php
+<?php   
 
 namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckRoleMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
     public function handle(Request $request, Closure $next, $role)
     {
-        // Cek apakah user sudah login
-        if (!$request->session()->has('user_role')) {
+        $userRole = null;
+
+        // Cek guard admin
+        if (Auth::guard('admin')->check()) {
+            $userRole = 'admin';
+        }
+        // Cek guard web (guru/siswa)
+        elseif (Auth::check()) {
+            $userRole = Auth::user()->role; // pastikan field role ada di table users
+        }
+
+        // Belum login
+        if (!$userRole) {
             return redirect()->route('login')->with('error', 'Silakan login dulu.');
         }
 
-        // Cek apakah role di session sesuai dengan yang diminta
-        if ($request->session()->get('user_role') !== $role) {
+        // Role tidak sesuai
+        if ($userRole !== $role) {
             return redirect()->route('login')->with('error', 'Akses ditolak.');
         }
 

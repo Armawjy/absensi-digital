@@ -10,11 +10,13 @@ class Guru extends Model
     use HasFactory;
 
     protected $fillable = [
-        'nama',
+        'nama_guru',
         'jenis_kelamin',
         'nip',
         'nuptk',
         'telepon',
         'status',
+        'email',
+        'password',
     ];
 }

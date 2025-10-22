@@ -15,8 +15,8 @@ return new class extends Migration {
             $table->string('nuptk')->unique()->nullable();
             $table->string('telepon')->nullable();
             $table->enum('status', ['AKTIF', 'NONAKTIF'])->default('AKTIF');
-             $table->string('email')->unique(); // 🟢 tambahkan ini untuk login
-            $table->string('password'); // 
+             $table->string('email')->unique(); 
+            $table->string('password'); //
             $table->timestamps();
         });
     }

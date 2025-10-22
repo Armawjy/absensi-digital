@@ -36,11 +36,15 @@ use App\Http\Controllers\Siswa\ProfilController as SiswaProfilController;
 // ======================================================
 // =================== LOGIN / LOGOUT ===================
 // ======================================================
+// Route::get('/', function () {
+//     return view('welcome');
+// });
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
 
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+
+Route::get('/login', [AuthController::class, 'showLoginForm'])->middleware('guest')->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -48,8 +52,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // ======================================================
 // =================== ADMIN SECTION ====================
 // ======================================================
-Route::prefix('admin')->name('admin.')->middleware('checkRole:admin')->group(function () {
-
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'checkRole:admin'])->group(function () {
 
     // DASHBOARD
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
@@ -79,6 +82,10 @@ Route::prefix('admin')->name('admin.')->middleware('checkRole:admin')->group(fun
     // DATA SEKOLAH
     Route::get('/data-sekolah', [DataSekolahController::class, 'index'])->name('data-sekolah.index');
     Route::post('/data-sekolah/update', [DataSekolahController::class, 'update'])->name('data-sekolah.update');
+    // Import Data Siswa
+    Route::get('/siswa/import', [SiswaController::class, 'import'])->name('siswa.import');
+    Route::post('/siswa/import', [SiswaController::class, 'storeImport'])->name('siswa.import.store');
+
 
     // NOTIFIKASI
     Route::get('/notifikasi', [AdminNotifikasiController::class, 'index'])->name('notifikasi');
@@ -96,7 +103,7 @@ Route::prefix('admin')->name('admin.')->middleware('checkRole:admin')->group(fun
 // ======================================================
 // =================== GURU SECTION =====================
 // ======================================================
-Route::prefix('guru')->name('guru.')->middleware('checkRole:guru')->group(function () {
+Route::prefix('guru')->name('guru.')->middleware(['auth', 'checkRole:guru'])->group(function () {
 
     Route::get('/dashboard', [GuruDashboardController::class, 'index'])->name('dashboard');
     Route::get('/siswa', [GuruKelasController::class, 'dataSiswa'])->name('siswa');

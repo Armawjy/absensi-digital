@@ -3,97 +3,52 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Siswa;
-use App\Models\Kelas;
+use App\Models\Absensi;
+use App\Models\Notifikasi;
 
 class SiswaController extends Controller
 {
-    /**
-     * Tampilkan daftar semua siswa
-     */
     public function index()
     {
-        $siswas = Siswa::with('kelas')->orderBy('nama', 'asc')->paginate(10);
-        return view('admin.siswa.index', compact('siswas'));
-    }
+        // Ambil data user dari session
+        $siswaId = session('user_id');
+        $role = session('user_role');
 
-    /**
-     * Tampilkan form tambah siswa baru
-     */
-    public function create()
-    {
-        $kelas = Kelas::orderBy('nama_kelas', 'asc')->get();
-        return view('admin.siswa.create', compact('kelas'));
-    }
+        // Validasi apakah login sebagai siswa
+        if ($role !== 'siswa' || !$siswaId) {
+            return redirect()->route('login')->withErrors(['error' => 'Akses ditolak!']);
+        }
 
-    /**
-     * Simpan data siswa baru ke database
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'kelas_id' => 'required|exists:kelas,id',
-            'nama' => 'required|string|max:100',
-            'nis' => 'required|unique:siswas,nis',
-            'nisn' => 'nullable|unique:siswas,nisn',
-            'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
-            'telepon' => 'nullable|string|max:20',
-            'status' => 'required|in:AKTIF,NONAKTIF',
-        ]);
+        // Ambil data siswa dari database
+        $siswa = Siswa::with('kelas')->find($siswaId);
 
-        Siswa::create($request->all());
-        return redirect()->route('admin.siswa.index')->with('success', '✅ Data siswa berhasil ditambahkan.');
-    }
+        // Jika siswa tidak ditemukan (misalnya datanya terhapus)
+        if (!$siswa) {
+            return redirect()->route('login')->withErrors(['error' => 'Data siswa tidak ditemukan!']);
+        }
 
-    /**
-     * Tampilkan detail siswa tertentu
-     */
-    public function show(string $id)
-    {
-        $siswa = Siswa::with('kelas')->findOrFail($id);
-        return view('admin.siswa.show', compact('siswa'));
-    }
+        // Hitung total kehadiran dan ketidakhadiran
+        $totalHadir = Absensi::where('siswa_id', $siswa->id)
+            ->where('status', 'hadir')
+            ->count();
 
-    /**
-     * Tampilkan form edit siswa
-     */
-    public function edit(string $id)
-    {
-        $siswa = Siswa::findOrFail($id);
-        $kelas = Kelas::orderBy('nama_kelas', 'asc')->get();
-        return view('admin.siswa.edit', compact('siswa', 'kelas'));
-    }
+        $totalTidakHadir = Absensi::where('siswa_id', $siswa->id)
+            ->where('status', 'tidak hadir')
+            ->count();
 
-    /**
-     * Update data siswa
-     */
-    public function update(Request $request, string $id)
-    {
-        $siswa = Siswa::findOrFail($id);
+        // Ambil notifikasi terbaru (maksimal 5)
+        $notifikasi = Notifikasi::where('siswa_id', $siswa->id)
+            ->latest()
+            ->take(5)
+            ->get();
 
-        $request->validate([
-            'kelas_id' => 'required|exists:kelas,id',
-            'nama' => 'required|string|max:100',
-            'nis' => 'required|unique:siswas,nis,' . $id,
-            'nisn' => 'nullable|unique:siswas,nisn,' . $id,
-            'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
-            'telepon' => 'nullable|string|max:20',
-            'status' => 'required|in:AKTIF,NONAKTIF',
-        ]);
-
-        $siswa->update($request->all());
-        return redirect()->route('admin.siswa.index')->with('success', '✅ Data siswa berhasil diperbarui.');
-    }
-
-    /**
-     * Hapus data siswa
-     */
-    public function destroy(string $id)
-    {
-        $siswa = Siswa::findOrFail($id);
-        $siswa->delete();
-
-        return redirect()->route('admin.siswa.index')->with('success', '🗑️ Data siswa berhasil dihapus.');
+        // Kirim data ke view
+        return view('siswa.dashboard', compact(
+            'siswa',
+            'totalHadir',
+            'totalTidakHadir',
+            'notifikasi'
+        ));
     }
 }

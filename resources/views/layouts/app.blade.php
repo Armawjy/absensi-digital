@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AdminLTE 3 | Dashboard</title>
+    <title>{{ ucfirst(session('user_role')) ?? 'Admin' }} | Dashboard</title>
 
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet"
@@ -28,6 +28,15 @@
     <link rel="stylesheet" href="{{ asset('plugins/daterangepicker/daterangepicker.css') }}">
     <!-- summernote -->
     <link rel="stylesheet" href="{{ asset('plugins/summernote/summernote-bs4.min.css') }}">
+
+    <style>
+      #world-map {
+        width: 100%;
+        height: 400px;
+        min-height: 400px;
+        display: block;
+      }
+    </style>
 </head>
 
 <body class="hold-transition sidebar-mini layout-fixed">
@@ -35,66 +44,94 @@
 
         <!-- Preloader -->
         <div class="preloader flex-column justify-content-center align-items-center">
-            <img class="animation__shake" src="dist/img/AdminLTELogo.png" alt="AdminLTELogo" height="60"
+            <img class="animation__shake" src="{{ asset('assets/img/logo.jpg') }}" alt="logo.jpg" height="60"
                 width="60">
         </div>
 
         <!-- Navbar -->
-        <x-backend.navbar />
+        @php
+            $role = session('user_role');
+        @endphp
+
+        @if ($role === 'siswa')
+            <x-backend.siswa.navbar />
+        @elseif ($role === 'guru')
+            <x-backend.guru.navbar />
+        @else
+            <x-backend.navbar />
+        @endif
         <!-- /.navbar -->
 
-        <!-- Main Sidebar Container -->
-        <x-backend.sidebar />
+        <!-- Sidebar -->
+        @if ($role === 'siswa')
+            <x-backend.siswa.sidebar />
+        @elseif ($role === 'guru')
+            <x-backend.guru.sidebar />
+        @else
+            <x-backend.sidebar />
+        @endif
+        <!-- /.sidebar -->
 
-        <!-- Content Wrapper. Contains page content -->
+        <!-- Content Wrapper -->
         <div class="content-wrapper">
             @yield('content')
         </div>
         <!-- /.content-wrapper -->
-        <x-backend.footer />
+
+        <!-- Footer -->
+        @if ($role === 'siswa')
+            <x-backend.siswa.footer />
+        @else
+            <x-backend.footer />
+        @endif
 
         <!-- Control Sidebar -->
-        <aside class="control-sidebar control-sidebar-dark">
-            <!-- Control sidebar content goes here -->
-        </aside>
+        <aside class="control-sidebar control-sidebar-dark"></aside>
         <!-- /.control-sidebar -->
     </div>
     <!-- ./wrapper -->
 
-    <!-- jQuery -->
+    <!-- =======================
+         ✅ FIXED SCRIPT ORDER
+    ======================= -->
+
+    <!-- jQuery (HARUS PALING ATAS) -->
     <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
-    <!-- jQuery UI 1.11.4 -->
+
+    <!-- jQuery UI -->
     <script src="{{ asset('plugins/jquery-ui/jquery-ui.min.js') }}"></script>
-    <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
     <script>
-        $.widget.bridge('uibutton', $.ui.button)
+        // Hindari konflik antara jQuery UI & Bootstrap
+        $.widget.bridge('uibutton', $.ui.button);
     </script>
+
     <!-- Bootstrap 4 -->
     <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-    <!-- ChartJS -->
+
+    <!-- Plugin Tambahan -->
     <script src="{{ asset('plugins/chart.js/Chart.min.js') }}"></script>
-    <!-- Sparkline -->
     <script src="{{ asset('plugins/sparklines/sparkline.js') }}"></script>
-    <!-- JQVMap -->
     <script src="{{ asset('plugins/jqvmap/jquery.vmap.min.js') }}"></script>
     <script src="{{ asset('plugins/jqvmap/maps/jquery.vmap.usa.js') }}"></script>
-    <!-- jQuery Knob Chart -->
     <script src="{{ asset('plugins/jquery-knob/jquery.knob.min.js') }}"></script>
-    <!-- daterangepicker -->
     <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
     <script src="{{ asset('plugins/daterangepicker/daterangepicker.js') }}"></script>
-    <!-- Tempusdominus Bootstrap 4 -->
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
-    <!-- Summernote -->
     <script src="{{ asset('plugins/summernote/summernote-bs4.min.js') }}"></script>
-    <!-- overlayScrollbars -->
     <script src="{{ asset('plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js') }}"></script>
-    <!-- AdminLTE App -->
+
+    <!-- AdminLTE Core -->
     <script src="{{ asset('assets/js/adminlte.js') }}"></script>
-    <!-- AdminLTE for demo purposes -->
+
+    <!-- Optional Demo (bisa hapus kalau tidak perlu) -->
     <script src="{{ asset('assets/js/demo.js') }}"></script>
-    <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
+
+    <!-- Dashboard / Custom Script -->
     <script src="{{ asset('assets/js/pages/dashboard.js') }}"></script>
+
+    <!-- Blade stack tambahan -->
+    @stack('scripts')
+
 </body>
 
 </html>

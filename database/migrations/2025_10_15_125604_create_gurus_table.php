@@ -10,12 +10,14 @@ return new class extends Migration
     {
         Schema::create('gurus', function (Blueprint $table) {
             $table->id();
-            $table->string('nama', 100);
+            $table->string('nama_guru', 100);
             $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan']);
             $table->string('nip', 30)->nullable();
             $table->string('nuptk', 30)->nullable();
             $table->string('telepon', 20)->nullable();
             $table->enum('status', ['AKTIF', 'NONAKTIF'])->default('AKTIF');
+            $table->string('email')->uniqid();
+            $table->string('password');
             $table->timestamps();
         });
     }

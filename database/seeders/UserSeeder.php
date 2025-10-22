@@ -13,13 +13,15 @@ class UserSeeder extends Seeder
         // ======================
         // Admin
         // ======================
-        Admin::create([
-            'nama_admin' => 'Admin Utama',
-            'email' => 'admin@gmail.com',
-            'password' => Hash::make('admin123'),
-            'jenis_kelamin' => 'Laki-laki',
-            'nip' => '1234567890',
-            'status' => 'AKTIF',
-        ]);
+        Admin::firstOrCreate(
+            ['nip' => '1234567890'], // cek dulu berdasarkan NIP
+            [
+                'nama_admin' => 'Admin Utama',
+                'email' => 'admin@gmail.com',
+                'password' => Hash::make('admin123'),
+                'jenis_kelamin' => 'Laki-laki',
+                'status' => 'AKTIF',
+            ]
+        );
     }
 }
