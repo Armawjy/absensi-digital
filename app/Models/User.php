@@ -11,21 +11,14 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    // Mass assignable fields
     protected $fillable = [
-        'name',
+        'username',
         'email',
         'password',
-        'role', 
-        'jenis_kelamin',
-        'nip',
-        'nuptk',
-        'telepon',
-        'alamat',
-        'foto',
+        'role',
+        'status'
     ];
 
-    // Hidden fields
     protected $hidden = [
         'password',
         'remember_token',
@@ -46,7 +39,7 @@ class User extends Authenticatable
     // Relasi ke profil admin
     public function admin()
     {
-        return $this->hasOne(Admin::class);
+        return $this->hasOne(Admin::class, 'user_id', 'id');
     }
 
     // Relasi ke profil guru

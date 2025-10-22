@@ -11,18 +11,18 @@ class Admin extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-        'nama_admin',
+        'user_id',
+        'nama',
         'jenis_kelamin',
         'nip',
         'nuptk',
         'telepon',
-        'status',
-        'email',
-        'password',
+        'alamat',
+        'foto',
     ];
 
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id')->withDefault();
+    }
 }

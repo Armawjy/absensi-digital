@@ -9,14 +9,14 @@ return new class extends Migration {
     {
         Schema::create('admins', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_admin');
-            $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan']);
+            $table->foreignId('user_id');
+            $table->string('nama');
+            $table->string('jenis_kelamin');
             $table->string('nip')->unique()->nullable();
             $table->string('nuptk')->unique()->nullable();
             $table->string('telepon')->nullable();
-            $table->enum('status', ['AKTIF', 'NONAKTIF'])->default('AKTIF');
-             $table->string('email')->unique(); 
-            $table->string('password'); //
+            $table->string('foto')->nullable();
+            $table->text('alamat')->nullable();
             $table->timestamps();
         });
     }

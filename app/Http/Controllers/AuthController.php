@@ -12,54 +12,49 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-   public function login(Request $request)
-{
-    $credentials = $request->only('email', 'password');
+    public function login(Request $request)
+    {
+        $credentials = $request->only('email', 'password');
 
-    // =======================
-    // LOGIN ADMIN
-    // =======================
-    if (Auth::guard('admin')->attempt($credentials)) {
-        // DEBUG: cek apakah login berhasil dan user admin
-        dd('Admin login berhasil', Auth::guard('admin')->user());
+        if (Auth::attempt($credentials)) {
 
-        $request->session()->regenerate();
-        return redirect()->route('admin.dashboard');
-    } else {
-        // DEBUG: cek kredensial admin gagal
-        dd('Login admin gagal', $credentials);
-    }
+            $request->session()->regenerate();
 
-    // =======================
-    // LOGIN GURU / SISWA
-    // =======================
-    if (Auth::attempt($credentials)) {
-        $request->session()->regenerate();
-
-        $role = Auth::user()->role;
-
-        switch ($role) {
-            case 'guru':
-                return redirect()->route('guru.dashboard');
-            case 'siswa':
-                return redirect()->route('siswa.dashboard');
-            default:
-                Auth::logout();
-                return redirect()->route('login')->with('error', 'Role tidak dikenali.');
+            return redirect()->route('admin.dashboard');
         }
-    }
 
-    // GAGAL LOGIN
-    return back()->with('error', 'Email atau password salah.');
-}
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
+
+            if (Auth::user() && property_exists(Auth::user(), 'role')) {
+                $role = Auth::user()->role;
+
+                switch ($role) {
+                    case 'guru':
+                        return redirect()->route('guru.dashboard');
+                    case 'siswa':
+                        return redirect()->route('siswa.dashboard');
+                    default:
+                        Auth::logout();
+                        return redirect()->route('login')->with('error', 'Role tidak dikenali.');
+                }
+            } else {
+                Auth::logout();
+                return redirect()->route('login')->with('error', 'Akun tidak valid.');
+            }
+        }
+
+        return back()->with('error', 'Email atau password salah.');
+    }
 
 
     public function logout(Request $request)
     {
-        // Logout admin atau user biasa
         if (Auth::guard('admin')->check()) {
             Auth::guard('admin')->logout();
-        } else {
+        }
+
+        if (Auth::check()) {
             Auth::logout();
         }
 
